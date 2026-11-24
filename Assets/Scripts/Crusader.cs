@@ -9,6 +9,9 @@ using System.Runtime.CompilerServices;
 
 public class Crusader : CrusaderFaction
 {
+    [Header("Health")]
+    public float health = 100f;
+
     [Header("Movement")]
     private float moveSpeed;
     private float walkSpeed = 3f;
@@ -32,8 +35,7 @@ public class Crusader : CrusaderFaction
     private float runBuffer;
     private float runBufferTime = 0.5f;
 
-    [Header("Mouse Stuff")]
-    private PlayerMouseBehavior mouseBehavior;
+ 
 
     [Header("Combat")]
     private bool canGenerateRandomAttack = true;
@@ -51,14 +53,14 @@ public class Crusader : CrusaderFaction
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        agent = gameObject.AddComponent<NavMeshAgent>();
+        InvokeRepeating("ClosestEnemy", 0f, 2.0f);
+
+        /*agent = GetComponent<NavMeshAgent>();
         agent.autoBraking = false;
         agent.updateRotation = false;
-        agent.stoppingDistance = 4f;
+        agent.stoppingDistance = 4f;*/
 
         animator = GetComponent<Animator>();
-
-        mouseBehavior = gameObject.AddComponent<PlayerMouseBehavior>();
 
         CacheEnemy();
     }
@@ -80,7 +82,6 @@ public class Crusader : CrusaderFaction
         direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
         agent.destination = mouseBehavior.mouseWorldPos;
         animator.Play("Walk");
-        agent.speed = walkSpeed;
         this.transform.rotation = Quaternion.LookRotation(direction);
     }
 
@@ -89,7 +90,6 @@ public class Crusader : CrusaderFaction
         direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
         agent.destination = mouseBehavior.mouseWorldPos;
         animator.Play("Run");
-        agent.speed = runSpeed;
         this.transform.rotation = Quaternion.LookRotation(direction);
     }
 
@@ -97,7 +97,6 @@ public class Crusader : CrusaderFaction
     {
         direction = DirectionToDestination(this.transform.position); 
         destination = this.transform.position;
-        agent.speed = idleSpeed;
         animator.Play("Idle");
         this.transform.rotation = Quaternion.identity;
     }
@@ -112,12 +111,10 @@ public class Crusader : CrusaderFaction
             canGenerateRandomAttack = false;
         }
 
-        direction = DirectionToDestination(ClosestEnemy().transform.position);
+        direction = DirectionToDestination(closestEnemy.transform.position);
         agent.destination = this.transform.position;
-        agent.speed = idleSpeed;
 
         attackTimer += Time.deltaTime;
-        //Debug.Log(randomAttackTime);
 
         if (attackTimer > randomAttackTime)
         {
@@ -148,25 +145,7 @@ public class Crusader : CrusaderFaction
 
     void TransitionState()
     {
-        if (agent.velocity == Vector3.zero)
-        {
-            currentState = PlayerState.Idle;
-        }
-
-        if (mouseBehavior.isHitValid)
-        {
-            currentState = PlayerState.Running;
-        }
-
-        if (health <= 0f)
-            currentState = PlayerState.Dead;
-
-        distanceToEnemy = Vector3.Distance(ClosestEnemy().transform.position, this.transform.position);
-
-        if (distanceToEnemy <= 4f)
-        {
-            currentState = PlayerState.Attacking;
-        }
+        
     }
 
     void HandleStateBehavior()

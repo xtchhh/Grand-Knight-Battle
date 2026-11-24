@@ -1,14 +1,12 @@
 using Unity.Cinemachine;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
-using UnityEngine.UI;
+
 
 public class Freecam : MonoBehaviour
 {
     [Header("Input")]
     public InputSystem_Actions input;
+    private PlayerMouseBehavior mouseBehavior;
     private Vector2 move;
 
     [Header("Camera")]
@@ -17,12 +15,15 @@ public class Freecam : MonoBehaviour
 
     [Header("Movement")]
     private CharacterController characterController;
-    private float moveSpeed = 35f;
-    private float fastSpeed = 15f;
+    public float moveSpeed;
+    public float fastSpeed = 35f;
+    public float idleSpeed = 0f;
 
     //caching input
     void Awake()
     {
+        mouseBehavior = GetComponent<PlayerMouseBehavior>();
+        camAxis = FindFirstObjectByType<CinemachineInputAxisController>();
         characterController = GetComponent<CharacterController>();
         input = new InputSystem_Actions();
     }
@@ -74,12 +75,12 @@ public class Freecam : MonoBehaviour
 
     void DisableInput()
     {
-        if (PlayerMouseState.currentMouseState == PlayerMouseState.MouseState.PressingRightClick)
+        if (mouseBehavior.currentMouseState == PlayerMouseBehavior.MouseState.PressingRightClick)
         {
             camAxis.enabled = true;
-            moveSpeed = 35;
+            moveSpeed = fastSpeed;
         }
-        else if (PlayerMouseState.currentMouseState == PlayerMouseState.MouseState.NotPressingRightClick)
+        else if (mouseBehavior.currentMouseState == PlayerMouseBehavior.MouseState.NotPressingRightClick)
         {
             camAxis.enabled = false;
             moveSpeed = 0f;

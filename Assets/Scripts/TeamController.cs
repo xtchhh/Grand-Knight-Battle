@@ -5,12 +5,10 @@ using UnityEngine;
 
 public class CrusaderFaction : Entity
 {
-    [Header("Health")]
-    public float health = 100f;
-
     [Header("Enemy Collection")]
     protected SkeletonTeam[] enemiesArray;
     protected List <SkeletonTeam> enemies;
+    protected SkeletonTeam closestEnemy;
 
     protected void CacheEnemy()
     {
@@ -18,7 +16,7 @@ public class CrusaderFaction : Entity
         enemies = enemiesArray.ToList();
     }
 
-    protected SkeletonTeam ClosestEnemy()
+    protected void ClosestEnemy()
     {
         float distanceToEnemy = 0;
         SkeletonTeam enemy = null;
@@ -39,6 +37,6 @@ public class CrusaderFaction : Entity
                 enemy = enemies[i];
             }
         }
-        return enemy;
+        closestEnemy = enemy;
     }
 }

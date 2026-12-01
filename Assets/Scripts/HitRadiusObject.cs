@@ -7,7 +7,7 @@ public class HitRadiusObject : MonoBehaviour
     public bool isHitting;
     private MeshRenderer mesh;
     private float disableTimer;
-    private float disableTime = 1f;
+    public float disableTime = 1f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -24,21 +24,11 @@ public class HitRadiusObject : MonoBehaviour
 
     void HandleObjectInstance()
     {
-        /*disableTimer += Time.deltaTime;
+        disableTimer += Time.deltaTime;
 
         if (disableTimer > disableTime)
         {
             Destroy(this.gameObject);
-        }*/
-
-        Debug.DrawRay(this.transform.position, Vector3.up, Color.red);
-        if (Physics.Raycast(this.transform.position, Vector3.up, out RaycastHit hit, 3.0f))
-        {
-            isHitting = true;
-        }
-        else
-        {
-            isHitting = false;
         }
     }
 }

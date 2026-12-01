@@ -48,10 +48,12 @@ public class Army : MonoBehaviour
             }
         }
 
-        /*if (agent.velocity == Vector3.zero)
+        float bru = Vector3.Distance(this.transform.position, mouseBehavior.mouseWorldPos);
+
+        if (bru < 5f)
         {
             HandleIdleState();
-        }*/
+        }
     }
 
     #region State Behaviour
@@ -92,20 +94,11 @@ public class Army : MonoBehaviour
         mouseBehavior = FindAnyObjectByType<PlayerMouseBehavior>();
         mesh = GetComponent<MeshRenderer>();
 
+        currentState = ArmyState.Idle;
+
         mesh.enabled = false;
         agent.autoBraking = false;
         agent.updateRotation = false;
         agent.stoppingDistance = 0f;
     }
-
-    /*private void OnCollisionEnter(Collision collision)
-    {
-        var collidingWithKnights = collision.gameObject.GetComponent<CrusaderFaction>();
-        var collidingWithSkeletons = collision.gameObject.GetComponent<CrusaderFaction>();
-
-        if (collidingWithSkeletons || collidingWithKnights)
-        {
-
-        }
-    }*/
 }

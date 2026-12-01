@@ -9,14 +9,13 @@ public class PlayerMouseBehavior : MonoBehaviour
     [Header("Input")]
     private Mouse mouse = Mouse.current;
     private Camera cam;
-    private FreeCamera freecam;
 
     [Header("Mouse Properties")]
     public Vector3 mouseWorldPos;
     public bool isDestinationValid;
     public GameObject mouseHitObject;
     private float cooldownTimer;
-    public float cooldownTime = 2f;
+    public float cooldownTime = 3f;
     private HitRadiusObject hitRadiusObject;
     private bool canPress;
 
@@ -31,7 +30,6 @@ public class PlayerMouseBehavior : MonoBehaviour
     void Awake()
     {
         cam = FindAnyObjectByType<Camera>();
-        freecam = FindAnyObjectByType<FreeCamera>();
         canPress = true;
         hitRadiusObject = FindAnyObjectByType<HitRadiusObject>();
     }
@@ -39,8 +37,8 @@ public class PlayerMouseBehavior : MonoBehaviour
     void Update()
     {
         GetMousePosition();
-        HandleMouseStateBehavior();
-        HandleCursorStateTransition();
+        HandleStateTransition();
+        TestRayCast();
     }
 
     #region Mouse Checks
@@ -55,11 +53,11 @@ public class PlayerMouseBehavior : MonoBehaviour
 
         if (!canPress)
         {
-            StartClickCoolDown();
+            HandleClickCoolDown();
         }
     }
 
-    void StartClickCoolDown()
+    void HandleClickCoolDown()
     {
         cooldownTimer += Time.deltaTime;
 
@@ -77,60 +75,57 @@ public class PlayerMouseBehavior : MonoBehaviour
 
         if (Physics.Raycast(testRay, out RaycastHit hit))
         {
-            if (hit.transform.CompareTag("Clickable") && !hitRadiusObject.isHitting)
+            if (hit.transform.CompareTag("Clickable"))
             {
                 mouseWorldPos = hit.point;
                 isDestinationValid = true;
                 var hitRadius = Instantiate(mouseHitObject, mouseWorldPos, Quaternion.identity);
             }
+            else
+            {
+                isDestinationValid = false;
+            }
         }
-        else if (hitRadiusObject.isHitting)
+    }
+
+    void TestRayCast()
+    {
+        float distance = 10f;
+
+        if (Physics.Raycast(mouseWorldPos, Vector3.up, out RaycastHit hit, distance))
         {
-            isDestinationValid = false;
-        }
-        else
-        {
-            isDestinationValid = false;
+            if (hit.transform.GetComponent<Army>())
+            {
+                isDestinationValid = false;
+            }
         }
     }
 
     #endregion
 
     #region Mouse State
-    void HandleCursorStateTransition()
+    void HandleStateTransition()
     {
         bool pressingRightButton = mouse.rightButton.isPressed;
 
         if (pressingRightButton)
-            currentMouseState = MouseState.PressingRightClick;
+            HandlePressingState();
         else
-            currentMouseState = MouseState.NotPressingRightClick;
+            HandleNotPressingState();
     }
 
     void HandlePressingState()
     {
+        currentMouseState = MouseState.PressingRightClick;
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
     }
 
     void HandleNotPressingState()
     {
+        currentMouseState = MouseState.NotPressingRightClick;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.Confined;
-    }
-
-    void HandleMouseStateBehavior()
-    {
-        switch (currentMouseState)
-        {
-            case MouseState.PressingRightClick:
-                HandlePressingState();
-                break;
-
-            case MouseState.NotPressingRightClick:
-                HandleNotPressingState();
-                break;
-        }
     }
     #endregion
 }

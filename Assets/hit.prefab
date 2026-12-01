@@ -103,3 +103,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb9ec16d99d1f574299508bcad270686, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitRadiusObject
+  isHitting: 0
+  disableTime: 3

@@ -35,8 +35,6 @@ public class Crusader : CrusaderFaction
     private float runBuffer;
     private float runBufferTime = 0.5f;
 
- 
-
     [Header("Combat")]
     private bool canGenerateRandomAttack = true;
 
@@ -53,7 +51,7 @@ public class Crusader : CrusaderFaction
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        InvokeRepeating("ClosestEnemy", 0f, 2.0f);
+        InvokeRepeating(nameof(ClosestEnemy), 0f, 2.0f);
 
         /*agent = GetComponent<NavMeshAgent>();
         agent.autoBraking = false;
@@ -79,16 +77,16 @@ public class Crusader : CrusaderFaction
 
     void HandleWalkState()
     {
-        direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
-        agent.destination = mouseBehavior.mouseWorldPos;
+        //direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
+        //agent.destination = mouseBehavior.mouseWorldPos;
         animator.Play("Walk");
         this.transform.rotation = Quaternion.LookRotation(direction);
     }
 
     void HandleRunState()
     {
-        direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
-        agent.destination = mouseBehavior.mouseWorldPos;
+        //direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
+        //agent.destination = mouseBehavior.mouseWorldPos;
         animator.Play("Run");
         this.transform.rotation = Quaternion.LookRotation(direction);
     }

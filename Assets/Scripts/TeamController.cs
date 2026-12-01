@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class CrusaderFaction : Entity
+public class CrusaderFaction : MonoBehaviour
 {
     [Header("Enemy Collection")]
     protected SkeletonTeam[] enemiesArray;

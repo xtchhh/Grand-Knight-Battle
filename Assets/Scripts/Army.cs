@@ -1,32 +1,36 @@
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.InputSystem;
 
 public class Army : MonoBehaviour
 {
     [Header("AI")]
     public ArmyState currentState;
     public NavMeshAgent agent;
+    public float runSpeed = 3f;
+    public float marchSpeed = 6f;
 
     private MeshRenderer mesh;
 
-    [Header("Mouse Input")]
+    [Header("Input")]
     public PlayerMouseBehavior mouseBehavior;
+    public Keyboard keyboard = Keyboard.current;
 
     public enum ArmyState
     { 
+        None,
         Idle,
-        Moving,
+        Marching,
         Running,
-        Attacking
+        Attacking,
+        Retreating
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         CacheComponents();
     }
 
-    // Update is called once per frame
     void Update()
     {
         TransitionState();
@@ -36,16 +40,51 @@ public class Army : MonoBehaviour
     {
         if (mouseBehavior.isDestinationValid)
         {
-            agent.destination = mouseBehavior.mouseWorldPos;
-            agent.speed = 4f;
-            currentState = ArmyState.Moving;
+            HandleMarchingState();
+
+            if (keyboard.rKey.wasPressedThisFrame)
+            {
+                HandleRunningState();
+            }
         }
 
-        if (this.transform.position == mouseBehavior.mouseWorldPos)
+        /*if (agent.velocity == Vector3.zero)
         {
-            agent.destination = this.transform.position;
-        }
+            HandleIdleState();
+        }*/
     }
+
+    #region State Behaviour
+
+    void HandleIdleState()
+    {
+        currentState = ArmyState.Idle;
+        agent.isStopped = true;
+    }
+    void HandleMarchingState()
+    {
+        currentState = ArmyState.Marching;
+        agent.speed = marchSpeed;
+        agent.isStopped = false;
+        agent.destination = mouseBehavior.mouseWorldPos;
+    }
+    void HandleRunningState()
+    {
+        currentState = ArmyState.Running;
+        agent.speed = runSpeed;
+        agent.isStopped = false;
+        agent.destination = mouseBehavior.mouseWorldPos;
+    }
+    void HandleAttackingState()
+    {
+        //blah blah
+    }
+    void HandleRetreatingState()
+    {
+        //blah
+    }
+
+    #endregion
 
     void CacheComponents()
     {
@@ -58,4 +97,15 @@ public class Army : MonoBehaviour
         agent.updateRotation = false;
         agent.stoppingDistance = 0f;
     }
+
+    /*private void OnCollisionEnter(Collision collision)
+    {
+        var collidingWithKnights = collision.gameObject.GetComponent<CrusaderFaction>();
+        var collidingWithSkeletons = collision.gameObject.GetComponent<CrusaderFaction>();
+
+        if (collidingWithSkeletons || collidingWithKnights)
+        {
+
+        }
+    }*/
 }

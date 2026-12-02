@@ -11,18 +11,17 @@ public class PlayerMouseBehavior : MonoBehaviour
     private Camera cam;
     private string target = "Clickable";
 
-
     [Header("Mouse Properties")]
     public Vector3 mouseWorldPos { get; private set; }
     public bool isDestinationValid { get; private set; }
     public bool isAttackValid {get; private set; }
     private bool canPress = true;
-
-    public GameObject mouseHitObject;
-
     private float cooldownTimer;
     public float cooldownTime = 3f;
-    private HitRadiusObject hitRadiusObject;
+
+    [Header("Mouse Misc")]
+    public GameObject mouseHitObject;
+    public HitRadiusObject hitRadiusObject;
 
     [Header("Mouse State")]
     public MouseState currentMouseState;
@@ -113,7 +112,7 @@ public class PlayerMouseBehavior : MonoBehaviour
         
         if (Physics.Raycast(mouseWorldPos, Vector3.up, out RaycastHit hit, distance))
         {
-            if (hit.transform.GetComponent<Army>())
+            if (hit.transform.GetComponent<Crusader_Army>())
             {
                 isDestinationValid = false;
             }

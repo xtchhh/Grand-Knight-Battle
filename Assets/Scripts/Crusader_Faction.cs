@@ -20,9 +20,10 @@ public class Crusader_Faction : MonoBehaviour
         enemies = enemiesArray.ToList();
     }
 
-    void Update()
+    void Awake()
     {
         CacheEnemy();
+        InvokeRepeating(nameof(closestArmy), 0f, 2f);
     }
 
     protected void ClosestEnemy()

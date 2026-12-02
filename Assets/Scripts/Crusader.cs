@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 using Unity.VisualScripting;
 using System.Runtime.CompilerServices;
 
-public class Crusader : CrusaderFaction
+public class Crusader : Crusader_Faction
 {
     [Header("Health")]
     public float health = 100f;
@@ -51,7 +51,7 @@ public class Crusader : CrusaderFaction
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        InvokeRepeating(nameof(ClosestEnemy), 0f, 2.0f);
+        //InvokeRepeating(nameof(ClosestEnemy), 0f, 2.0f);
 
         /*agent = GetComponent<NavMeshAgent>();
         agent.autoBraking = false;
@@ -59,8 +59,6 @@ public class Crusader : CrusaderFaction
         agent.stoppingDistance = 4f;*/
 
         animator = GetComponent<Animator>();
-
-        CacheEnemy();
     }
 
     // Update is called once per frame

@@ -3,26 +3,26 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class SkeletonTeam : Entity
+public class Skeleton_Faction : Entity
 {
     [Header("Health")]
     public float health = 100f;
 
     [Header("Enemy Collection")]
 
-    protected CrusaderFaction[] enemiesArray;
-    protected List <CrusaderFaction> enemies;
+    protected Crusader_Faction[] enemiesArray;
+    protected List <Crusader_Faction> enemies;
 
     protected void CacheEnemy()
     {
-        enemiesArray = FindObjectsByType<CrusaderFaction>(FindObjectsSortMode.InstanceID);
+        enemiesArray = FindObjectsByType<Crusader_Faction>(FindObjectsSortMode.InstanceID);
         enemies = enemiesArray.ToList();
     }
 
-    protected CrusaderFaction ClosestEnemy()
+    protected Crusader_Faction ClosestEnemy()
     {
         float distanceToEnemy = 0f;
-        CrusaderFaction enemy = null;
+        Crusader_Faction enemy = null;
         float closest = Mathf.Infinity;
 
         for (int i = 0; i < enemies.Count; i++)

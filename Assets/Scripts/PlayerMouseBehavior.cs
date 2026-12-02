@@ -9,18 +9,24 @@ public class PlayerMouseBehavior : MonoBehaviour
     [Header("Input")]
     private Mouse mouse = Mouse.current;
     private Camera cam;
+    private string target = "Clickable";
+
 
     [Header("Mouse Properties")]
-    public Vector3 mouseWorldPos;
-    public bool isDestinationValid;
+    public Vector3 mouseWorldPos { get; private set; }
+    public bool isDestinationValid { get; private set; }
+    public bool isAttackValid {get; private set; }
+    private bool canPress = true;
+
     public GameObject mouseHitObject;
+
     private float cooldownTimer;
     public float cooldownTime = 3f;
     private HitRadiusObject hitRadiusObject;
-    private bool canPress;
 
     [Header("Mouse State")]
     public MouseState currentMouseState;
+
     public enum MouseState
     {
         PressingRightClick,
@@ -30,7 +36,6 @@ public class PlayerMouseBehavior : MonoBehaviour
     void Awake()
     {
         cam = FindAnyObjectByType<Camera>();
-        canPress = true;
         hitRadiusObject = FindAnyObjectByType<HitRadiusObject>();
     }
 
@@ -47,7 +52,8 @@ public class PlayerMouseBehavior : MonoBehaviour
     {
         if (mouse.leftButton.wasPressedThisFrame && canPress)
         {
-            CheckInput();
+            CheckInput(target);
+            CheckAttackInput(target);
             canPress = false; 
         }
 
@@ -68,22 +74,35 @@ public class PlayerMouseBehavior : MonoBehaviour
         }
     }
 
-    void CheckInput()
+    void CheckInput(string target)
     {
         Vector2 mousePosition = mouse.position.ReadValue();
         Ray testRay = cam.ScreenPointToRay(mousePosition);
 
         if (Physics.Raycast(testRay, out RaycastHit hit))
         {
-            if (hit.transform.CompareTag("Clickable"))
+            if (hit.transform.CompareTag(target))
             {
                 mouseWorldPos = hit.point;
                 isDestinationValid = true;
                 var hitRadius = Instantiate(mouseHitObject, mouseWorldPos, Quaternion.identity);
             }
-            else
+        }
+    }
+
+    void CheckAttackInput(string target)
+    {
+        Vector2 mousePosition = mouse.position.ReadValue();
+        Ray testRay = cam.ScreenPointToRay(mousePosition);
+
+        if (Physics.Raycast(testRay, out RaycastHit hit))
+        {
+            if (hit.transform.CompareTag(target) && hit.transform.GetComponent<Skeleton_Army>())
             {
+                mouseWorldPos = new Vector3(hit.point.x, 0f, hit.point.z);
+                isAttackValid = true;
                 isDestinationValid = false;
+                //var hitRadius = Instantiate(mouseHitObject, mouseWorldPos, Quaternion.identity);
             }
         }
     }
@@ -91,7 +110,7 @@ public class PlayerMouseBehavior : MonoBehaviour
     void TestRayCast()
     {
         float distance = 10f;
-
+        
         if (Physics.Raycast(mouseWorldPos, Vector3.up, out RaycastHit hit, distance))
         {
             if (hit.transform.GetComponent<Army>())

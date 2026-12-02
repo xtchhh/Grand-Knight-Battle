@@ -4,19 +4,21 @@ using UnityEngine;
 
 public class HitRadiusObject : MonoBehaviour
 {
-    public bool isHitting;
     private MeshRenderer mesh;
     private float disableTimer;
     public float disableTime = 1f;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
-        mesh = GetComponent<MeshRenderer>();
-        mesh.material.color = Color.orangeRed;
+        CacheData();
     }
 
-    // Update is called once per frame
+    void CacheData()
+    {
+        mesh = GetComponent<MeshRenderer>();
+        mesh.material.color = Color.red;
+    }
+
     void Update()
     {
         HandleObjectInstance();

@@ -6,7 +6,7 @@ using System.Collections;
 using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
 
-public class Skeleton : SkeletonTeam
+public class Skeleton : Skeleton_Faction
 {
     [Header("Movement")]
     private float moveSpeed;

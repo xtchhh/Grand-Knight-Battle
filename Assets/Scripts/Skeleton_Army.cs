@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-public class AI_Army : MonoBehaviour
+public class Skeleton_Army : MonoBehaviour
 {
     [Header("AI")]
     public ArmyState currentState;

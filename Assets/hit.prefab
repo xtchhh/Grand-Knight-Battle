@@ -104,4 +104,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitRadiusObject
   isHitting: 0
-  disableTime: 3
+  disableTime: 2

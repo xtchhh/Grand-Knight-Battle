@@ -9,9 +9,6 @@ using System.Runtime.CompilerServices;
 
 public class Crusader : Crusader_Faction
 {
-    [Header("Health")]
-    public float health = 100f;
-
     [Header("Movement")]
     private float moveSpeed;
     private float walkSpeed = 3f;
@@ -20,6 +17,7 @@ public class Crusader : Crusader_Faction
     private Vector3 directionToEnemy;
     private Vector3 directionToDestination;
     private Vector3 direction;
+    private Crusader_Army army;
 
     [Header("AI")]
     private NavMeshAgent agent;
@@ -29,6 +27,8 @@ public class Crusader : Crusader_Faction
 
     [Header("Animation")]
     private Animator animator;
+
+    private Health healthCrusader;
 
     [Header("State")]
     public PlayerState currentState;
@@ -45,27 +45,22 @@ public class Crusader : Crusader_Faction
         Walking,
         Running,
         Attacking,
+        Scared,
         Dead
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //InvokeRepeating(nameof(ClosestEnemy), 0f, 2.0f);
-
-        /*agent = GetComponent<NavMeshAgent>();
-        agent.autoBraking = false;
-        agent.updateRotation = false;
-        agent.stoppingDistance = 4f;*/
-
         animator = GetComponent<Animator>();
+        army = FindAnyObjectByType<Crusader_Army>();
+        healthCrusader = GetComponent<Health>();    
     }
 
     // Update is called once per frame
     void Update()
     {
-        HandleStateBehavior();
-        TransitionState();  
+        HandleStateBehavior();  
     }
 
     Vector3 DirectionToDestination(Vector3 target)
@@ -73,33 +68,67 @@ public class Crusader : Crusader_Faction
         return (target - this.transform.position).normalized;
     }
 
+    void HandleIdleState()
+    {
+        //play idle anim
+        //establish rotation
+
+        if (army.currentState == Crusader_Army.ArmyState.Marching)
+        {
+            currentState = PlayerState.Walking;
+        }
+
+        if (army.currentState == Crusader_Army.ArmyState.Attacking)
+        {
+            currentState = PlayerState.Attacking;
+        }
+    }
+
     void HandleWalkState()
     {
-        //direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
-        //agent.destination = mouseBehavior.mouseWorldPos;
-        animator.Play("Walk");
-        this.transform.rotation = Quaternion.LookRotation(direction);
+        //play walk anim
+        //establish rotation
+
+        if (army.currentState == Crusader_Army.ArmyState.Attacking)
+        {
+            currentState = PlayerState.Attacking;
+        }
+
+        if (army.currentState == Crusader_Army.ArmyState.Idle)
+        {
+            currentState = PlayerState.Idle;
+        }
+
+        if (army.currentState == Crusader_Army.ArmyState.Running)
+        {
+            currentState = PlayerState.Running;
+        }
     }
 
     void HandleRunState()
     {
-        //direction = DirectionToDestination(mouseBehavior.mouseWorldPos);
-        //agent.destination = mouseBehavior.mouseWorldPos;
-        animator.Play("Run");
-        this.transform.rotation = Quaternion.LookRotation(direction);
-    }
+        //play run anim
+        //establish rotation
 
-    void HandleIdleState()
-    {
-        direction = DirectionToDestination(this.transform.position); 
-        destination = this.transform.position;
-        animator.Play("Idle");
-        this.transform.rotation = Quaternion.identity;
+        if (army.currentState == Crusader_Army.ArmyState.Attacking)
+        {
+            currentState = PlayerState.Attacking;
+        }
+
+        if (army.currentState == Crusader_Army.ArmyState.Idle)
+        {
+            currentState = PlayerState.Idle;
+        }
+
+        if (army.currentState == Crusader_Army.ArmyState.Marching)
+        {
+            currentState = PlayerState.Walking;
+        }
     }
 
     void HandleAttackState()
     {
-        float attackTimer = 0f;
+        /*float attackTimer = 0f;
         float randomAttackTime = 0f;
         if (canGenerateRandomAttack)
         {
@@ -117,29 +146,28 @@ public class Crusader : Crusader_Faction
             animator.SetTrigger("isAttacking");
             attackTimer = 0f;
             canGenerateRandomAttack = true;
-        }
+        }*/
+
         this.transform.rotation = Quaternion.LookRotation(direction);
+
+        if (army.currentState == Crusader_Army.ArmyState.Retreating)
+        {
+            currentState = PlayerState.Scared;
+        }
+
+        if (!healthCrusader.hasHealth)
+        {
+            currentState = PlayerState.Dead;
+        }
+
     }
 
     void HandleDeadState()
     {
-        direction = DirectionToDestination(this.transform.position);
-        animator.Play("Death");
-        agent.destination = this.transform.position;
-        agent.speed = idleSpeed;
-        this.transform.rotation = Quaternion.identity;
-
-        StartCoroutine(StartDeadStateJob());
+        
     }
 
-    IEnumerator StartDeadStateJob()
-    {
-        yield return new WaitForSeconds(2f);
-
-        Destroy(this.gameObject);
-    }
-
-    void TransitionState()
+    void HandleScaredState()
     {
         
     }
@@ -162,6 +190,10 @@ public class Crusader : Crusader_Faction
 
             case PlayerState.Attacking:
                 HandleAttackState();
+                break;
+
+            case PlayerState.Scared:
+                HandleScaredState();
                 break;
 
             default:

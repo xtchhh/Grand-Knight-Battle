@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class Crusader_Faction : MonoBehaviour
+public class Crusader_Faction : Entity
 {
     [Header("Enemy Collection")]
     private Skeleton_Faction[] enemiesArray;
@@ -23,7 +23,6 @@ public class Crusader_Faction : MonoBehaviour
     void Awake()
     {
         CacheEnemy();
-        InvokeRepeating(nameof(closestArmy), 0f, 2f);
     }
 
     protected void ClosestEnemy()

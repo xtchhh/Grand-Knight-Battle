@@ -23,19 +23,6 @@ public class Skeleton : Skeleton_Faction
     private Animator animator;
     private float distanceToEnemy;
 
-    [Header("State")]
-    public AIState currentState;
-    private Navigation navPosition;
-    AIState[] stateCollection = {AIState.Walking, AIState.Running, AIState.Idle};
-    private bool canTransition = true;
-
-    [Header("Transitions")]
-    public float transitionTimer;
-    public float transitionTime;
-    public int randomStateIndex;
-
-    [Header("Combat")]
-    private bool canGenerateRandomAttack = true;
 
     public enum AIState
     {
@@ -51,15 +38,11 @@ public class Skeleton : Skeleton_Faction
     //adding navagent is expensive maybe?
     void Start()
     {
-        agent = gameObject.AddComponent<NavMeshAgent>();
+        agent = GetComponent<NavMeshAgent>();
         agent.autoBraking = false;
         agent.updateRotation = false;
 
         animator = GetComponent<Animator>();
-        navPosition = gameObject.AddComponent<Navigation>();
-
-        transitionTimer = 13f;
-        canTransition = true;
 
         CacheEnemy();
     }
@@ -67,8 +50,8 @@ public class Skeleton : Skeleton_Faction
     // Update is called once per frame
     void Update()
     {
-        HandleStateBehavior();
-        TransitionState();
+        //HandleStateBehavior();
+        //TransitionState();
     }
 
     Vector3 DirectionToDestination(Vector3 target)
@@ -106,28 +89,7 @@ public class Skeleton : Skeleton_Faction
 
     void HandleAttackState()
     {
-        float attackTimer = 0f;
-        float randomAttackTime = 0f;
-        if (canGenerateRandomAttack)
-        {
-            randomAttackTime = Random.Range(1, 4);
-            canGenerateRandomAttack = false;
-        }
-
-        direction = DirectionToDestination(ClosestEnemy().transform.position);
-        agent.destination = this.transform.position;
-        agent.speed = idleSpeed;
-
-        attackTimer += Time.deltaTime;
-        //Debug.Log(randomAttackTime);
-
-        if (attackTimer > randomAttackTime)
-        {
-            animator.SetTrigger("isAttacking");
-            attackTimer = 0f;
-            canGenerateRandomAttack = true;
-        }
-        this.transform.rotation = Quaternion.LookRotation(direction);
+        
     }
 
     void HandleDeadState()
@@ -153,38 +115,20 @@ public class Skeleton : Skeleton_Faction
     #region State Transitions
     void HandleMainStateTransition()
     {
-        if (canGenerateNumber)
-        {
-            transitionTime = Random.Range(5, 20);
-            canGenerateNumber = false;
-        }
-
-        transitionTimer += Time.deltaTime;
-
-        if (transitionTimer > transitionTime)
-        {
-            randomStateIndex = Random.Range(0, stateCollection.Length);
-            agent.destination = navPosition.GetDestination();
-            currentState = stateCollection[randomStateIndex];
-            transitionTimer = 0f;
-            canGenerateNumber = true;
-        }
+        
     }
 
     void HandleAttackStateTransition()
     {
-        distanceToEnemy = Vector3.Distance(ClosestEnemy().transform.position, this.transform.position);
-
-        if (distanceToEnemy <= 5f)
-            currentState = AIState.Attacking;
+        
     }
 
     void HandleDeadStateTransition()
     {
-        if (health <= 0f)
+        /*if (health <= 0f)
         {
             currentState = AIState.Dead;
-        }
+        }*/
     }
     #endregion
 
@@ -198,28 +142,7 @@ public class Skeleton : Skeleton_Faction
 
     void HandleStateBehavior()
     {
-        switch (currentState)
-        {
-            case AIState.Idle:
-                HandleIdleState();
-                break;
-
-            case AIState.Walking:
-                HandleWalkState();
-                break;
-
-            case AIState.Running:
-                HandleRunState();
-                break;
-
-            case AIState.Attacking:
-                HandleAttackState();
-                break;
-
-            case AIState.Dead:
-                HandleDeadState();
-                break;
-        }
+        
     }
     #endregion
 }

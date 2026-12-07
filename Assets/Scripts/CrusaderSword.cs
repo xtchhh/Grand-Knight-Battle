@@ -9,7 +9,7 @@ public class CrusaderSword : MonoBehaviour
     {
         if (collision.gameObject.GetComponent<Skeleton_Faction>())
         {
-            collision.gameObject.GetComponent<Skeleton_Faction>().health -= damage;
+            //collision.gameObject.GetComponent<Skeleton_Faction>().health -= damage;
         }
     }
 }

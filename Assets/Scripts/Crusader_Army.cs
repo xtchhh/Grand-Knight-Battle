@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -5,19 +6,20 @@ using UnityEngine.InputSystem;
 public class Crusader_Army : Crusader_Faction
 {
     [Header("AI")]
-    [SerializeField] private ArmyState currentState;
     [SerializeField] private float runSpeed = 6f;
     [SerializeField] private float marchSpeed = 3f;
+    public ArmyState currentState;
     private NavMeshAgent agent;
+    private float distance;
 
     public Crusader[] crusader;
     public float totalHealth;
-
+    public float cachedHealth;
     private MeshRenderer mesh;
 
     [Header("Input")]
     private PlayerMouseBehavior mouseBehavior;
-    public Keyboard keyboard = Keyboard.current;
+    private Keyboard keyboard = Keyboard.current;
 
     public enum ArmyState
     { 
@@ -29,6 +31,11 @@ public class Crusader_Army : Crusader_Faction
         Retreating
     }
 
+    void Start()
+    {
+        cachedHealth = CacheUnitHealth();
+    }
+
     void Awake()
     {
         CacheComponents();
@@ -37,7 +44,9 @@ public class Crusader_Army : Crusader_Faction
     void Update()
     {
         HandleStates();
-        totalHealth = CacheHealth();
+        distance = GetDistance(this.transform.position, mouseBehavior.mouseWorldPos);
+
+        totalHealth = CacheUnitHealth();
     }
 
     void HandleStates()
@@ -62,12 +71,15 @@ public class Crusader_Army : Crusader_Faction
         }
     }
 
+    float GetDistance(Vector3 position1, Vector3 position2)
+    {
+        return Vector3.Distance(position1, position2);
+    }
+
     #region State Behaviour
 
     void HandleIdleState()
     {
-        //float moreDistance = Vector3.Distance(this.transform.position, closestArmy.transform.position);
-
         agent.speed = 0f;
         agent.destination = this.transform.position;
 
@@ -75,18 +87,10 @@ public class Crusader_Army : Crusader_Faction
         {
             currentState = ArmyState.Marching;
         }
-
-        /*if (moreDistance < 5f || mouseBehavior.isAttackValid)
-        {
-            currentState = ArmyState.Attacking;
-        }*/
     }
 
     void HandleMarchState()
     {
-        float distance = Vector3.Distance(this.transform.position, mouseBehavior.mouseWorldPos);
-        //float moreDistance = Vector3.Distance(this.transform.position, closestArmy.transform.position);
-
         agent.speed = marchSpeed;
         agent.destination = mouseBehavior.mouseWorldPos;
 
@@ -100,18 +104,14 @@ public class Crusader_Army : Crusader_Faction
             currentState = ArmyState.Running;
         }
 
-        /*if (moreDistance < 5f || mouseBehavior.isAttackValid)
+        if (totalHealth < cachedHealth / 2f)
         {
-            currentState = ArmyState.Attacking;
-        }*/
+            currentState = ArmyState.Retreating;
+        }
     }
 
     void HandleRunState()
     {
-        //float moreDistance = Vector3.Distance(this.transform.position, closestArmy.transform.position);
-
-        float distance = Vector3.Distance(this.transform.position, mouseBehavior.mouseWorldPos);
-
         agent.speed = runSpeed;
         agent.destination = mouseBehavior.mouseWorldPos;
 
@@ -124,19 +124,11 @@ public class Crusader_Army : Crusader_Faction
         {
             currentState = ArmyState.Idle;
         }
-
-        /*if (moreDistance < 5f || mouseBehavior.isAttackValid)
-        {
-            currentState = ArmyState.Attacking;
-        }*/
     }
 
     void HandleAttackState()
     {
-        if (totalHealth < 200f)
-        {
-            currentState = ArmyState.Retreating;
-        }
+        
     }
 
     void HandleRetreatState()
@@ -145,18 +137,6 @@ public class Crusader_Army : Crusader_Faction
     }
 
     #endregion
-
-    float CacheHealth()
-    {
-        float total = 0;
-
-        for (int i = 0; i < crusader.Length; i++)
-        {
-            total += crusader[i].health;
-        }
-
-        return total;
-    }
 
     void CacheComponents()
     {
@@ -168,10 +148,34 @@ public class Crusader_Army : Crusader_Faction
 
         currentState = ArmyState.Idle;
 
-
         mesh.enabled = false;
         agent.autoBraking = false;
         agent.updateRotation = false;
         agent.stoppingDistance = 0f;
+    }
+
+    float CacheUnitHealth()
+    {
+        try
+        {
+            float health = 0f;
+
+            for (int i = 0; i < crusader.Length; i++)
+            {
+                if (crusader[i].GetComponent<Health>() != null)
+                {
+                    health += crusader[i].GetComponent<Health>().health;
+                }
+            }
+
+            return health;
+        }
+
+        catch (NullReferenceException ex)
+        {
+            Debug.Log("Bug is: " + ex);
+
+            return 0f;
+        }
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace XandersDebugTools
+namespace DrawDebugTools
 {
     public static class DebugTools
     {
@@ -20,6 +20,3 @@ namespace XandersDebugTools
         }
     }
 }
-
-
-

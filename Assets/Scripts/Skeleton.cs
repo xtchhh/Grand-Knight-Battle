@@ -1,10 +1,11 @@
-using UnityEngine;
-using Random = UnityEngine.Random;
-using UnityEngine.AI;
-using UnityEngine.InputSystem;
 using System.Collections;
 using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.InputSystem;
+using static Crusader;
+using Random = UnityEngine.Random;
 
 public class Skeleton : Skeleton_Faction
 {
@@ -18,19 +19,23 @@ public class Skeleton : Skeleton_Faction
     [Header("AI")]
     private NavMeshAgent agent;
     private bool canGenerateNumber;
+    private Skeleton_Army army;
+    private Health health;
 
     [Header("Animation")]
     private Animator animator;
     private float distanceToEnemy;
 
+    [Header("State")]
+    public AIState currentState;
 
     public enum AIState
     {
         None,
         Idle,
         Walking,
-        Running,
         Attacking,
+        Scared,
         Dead
     }
 
@@ -41,108 +46,121 @@ public class Skeleton : Skeleton_Faction
         agent = GetComponent<NavMeshAgent>();
         agent.autoBraking = false;
         agent.updateRotation = false;
-
+        health = GetComponent<Health>();
+        army = FindAnyObjectByType<Skeleton_Army>();
         animator = GetComponent<Animator>();
-
-        CacheEnemy();
     }
 
     // Update is called once per frame
     void Update()
     {
-        //HandleStateBehavior();
-        //TransitionState();
-    }
-
-    Vector3 DirectionToDestination(Vector3 target)
-    {
-        return (target - this.transform.position).normalized;
+        HandleStateBehavior();
     }
 
     #region State Behaviours
 
-    void HandleWalkState()
-    {
-        direction = DirectionToDestination(agent.destination);
-        animator.Play("Skeleton_Rig|Walk");
-        agent.speed = walkSpeed;
-        this.transform.rotation = Quaternion.LookRotation(direction);
-    }
-
-    void HandleRunState()
-    {
-        direction = DirectionToDestination(agent.destination);
-        animator.Play("Skeleton_Rig|Run");
-        agent.speed = runSpeed;
-        this.transform.rotation = Quaternion.LookRotation(direction);
-    }
-
-    //or stop the agent instead of setting destination to its transform position
     void HandleIdleState()
     {
-        direction = DirectionToDestination(this.transform.position);
-        agent.destination = this.transform.position;
-        agent.speed = idleSpeed;
-        animator.Play("Skeleton_Rig|Idle");
-        this.transform.rotation = Quaternion.LookRotation(direction);
+        //play idle anim
+        //establish rotation
+
+        if (army.currentState == Skeleton_Army.ArmyState.Marching)
+        {
+            currentState = AIState.Walking;
+        }
+
+        if (army.currentState == Skeleton_Army.ArmyState.Attacking)
+        {
+            currentState = AIState.Attacking;
+        }
+    }
+
+    void HandleWalkState()
+    {
+        //play walk anim
+        //establish rotation
+
+        if (army.currentState == Skeleton_Army.ArmyState.Attacking)
+        {
+            currentState = AIState.Attacking;
+        }
+
+        if (army.currentState == Skeleton_Army.ArmyState.Idle)
+        {
+            currentState = AIState.Idle;
+        }
     }
 
     void HandleAttackState()
     {
-        
+        /*float attackTimer = 0f;
+        float randomAttackTime = 0f;
+        if (canGenerateRandomAttack)
+        {
+            randomAttackTime = Random.Range(1, 4);
+            canGenerateRandomAttack = false;
+        }
+
+        direction = DirectionToDestination(closestEnemy.transform.position);
+        agent.destination = this.transform.position;
+
+        attackTimer += Time.deltaTime;
+
+        if (attackTimer > randomAttackTime)
+        {
+            animator.SetTrigger("isAttacking");
+            attackTimer = 0f;
+            canGenerateRandomAttack = true;
+        }*/
+
+        if (army.currentState == Skeleton_Army.ArmyState.Retreating)
+        {
+            currentState = AIState.Scared;
+        }
+
+        if (!health.hasHealth)
+        {
+            currentState = AIState.Dead;
+        }
+
     }
 
     void HandleDeadState()
     {
-        animator.Play("Skeleton_Rig|Death");
-        agent.destination = this.transform.position;
-        agent.speed = idleSpeed;
-        moveSpeed = idleSpeed;
-        this.transform.rotation = Quaternion.identity;
 
-        StartCoroutine(StartDeadStateJob());
     }
 
-    IEnumerator StartDeadStateJob()
+    void HandleScaredState()
     {
-        yield return new WaitForSeconds(2f);
 
-        Destroy(this.gameObject);
     }
 
     #endregion
 
-    #region State Transitions
-    void HandleMainStateTransition()
-    {
-        
-    }
-
-    void HandleAttackStateTransition()
-    {
-        
-    }
-
-    void HandleDeadStateTransition()
-    {
-        /*if (health <= 0f)
-        {
-            currentState = AIState.Dead;
-        }*/
-    }
-    #endregion
-
-    #region State Handlers
-    void TransitionState()
-    {
-        HandleAttackStateTransition();
-        HandleDeadStateTransition();
-        HandleMainStateTransition();
-    }
+    #region State Handler
 
     void HandleStateBehavior()
     {
-        
+        switch (currentState)
+        {
+            case AIState.Walking:
+                HandleWalkState();
+                break;
+            case AIState.Dead:
+                HandleDeadState();
+                break;
+
+            case AIState.Attacking:
+                HandleAttackState();
+                break;
+
+            case AIState.Scared:
+                HandleScaredState();
+                break;
+            default:
+                HandleIdleState();
+                break;
+        }
     }
     #endregion
 }

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.AI;
 using Random = UnityEngine.Random;
-using XandersDebugTools;
+using DrawDebugTools;
 
 public class Skeleton_Army : MonoBehaviour
 {
@@ -17,22 +17,15 @@ public class Skeleton_Army : MonoBehaviour
     [SerializeField] private float timer;
 
     public Skeleton[] skeleton;
-    public float totalHealth;
+    public float runTimeHealth;
     public float cachedHealth;
     private MeshRenderer mesh;
 
-    [Header("State")]
+    [Header("State Transition Members")]
+    [SerializeField] private float transitionTime;
+    private bool canGenerateNumber = true;
     private Navigation navPosition;
-    private bool canTransition = true;
 
-    [Header("Transitions")]
-    public float transitionTimer;
-    //public float transitionTime;
-    //private bool canGenerateRandomAttack = true;
-    //public int randomStateIndex;
-    float transitionTime = 0f;
-    bool canGeneratePosition = true;
-    bool canGenerateNumber = true;
 
     public enum ArmyState
     {
@@ -46,7 +39,7 @@ public class Skeleton_Army : MonoBehaviour
 
     void Start()
     {
-        cachedHealth = CacheUnitHealth();
+        cachedHealth = CacheUnitHealth(ref skeleton);
     }
 
     void Awake()
@@ -57,11 +50,11 @@ public class Skeleton_Army : MonoBehaviour
     void Update()
     {
         HandleStates();
-        XandersDebugTools.DebugTools.DrawVectorPoints(this.transform.position, cacheTarget.targetOffSetPoint, Color.rebeccaPurple);
+        DrawDebugTools.DebugTools.DrawVectorPoints(this.transform.position, cacheTarget.targetOffSetPoint, Color.red * 5f);
 
         distanceToDestination = GetDistance(this.transform.position, agent.destination);
         distanceToEnemy = GetDistance(this.transform.position, cacheTarget.targetOffSetPoint);
-        totalHealth = CacheUnitHealth();
+        runTimeHealth = CacheUnitHealth(ref skeleton);
     }
 
     void HandleStates()
@@ -111,9 +104,8 @@ public class Skeleton_Army : MonoBehaviour
             if (distanceToEnemy < 100f)
             {
                 currentState = ArmyState.Hostile;
-                
             }
-            else if (distanceToEnemy > 100f)
+            else
             {
                 currentState = ArmyState.Marching;
                 timer = 0f;
@@ -158,11 +150,12 @@ public class Skeleton_Army : MonoBehaviour
 
     void HandleAttackState()
     {
-        //complex attack stuff
+        agent.speed = 0f;
+        agent.destination = this.transform.position;
 
-        // if (total health < cached health)
+        if (runTimeHealth < cachedHealth/2f)
         {
-            //enter retreat state
+            currentState = ArmyState.Retreating;
         }
     }
 
@@ -196,17 +189,21 @@ public class Skeleton_Army : MonoBehaviour
         agent.stoppingDistance = 0f;
     }
 
-    float CacheUnitHealth()
+    float CacheUnitHealth(ref Skeleton[] units)
     {
         try
         {
             float health = 0f;
 
-            for (int i = 0; i < skeleton.Length; i++)
+            for (int i = 0; i < units.Length; i++)
             {
-                if (skeleton[i].GetComponent<Health>() != null)
+                if (units[i].GetComponent<Health>() != null)
                 {
-                    health += skeleton[i].GetComponent<Health>().health;
+                    health += units[i].GetComponent<Health>().health;
+                }
+                else
+                {
+                    Debug.Log("Nada");
                 }
             }
 

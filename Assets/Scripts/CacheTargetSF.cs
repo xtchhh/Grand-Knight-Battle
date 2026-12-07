@@ -10,13 +10,11 @@ public class CacheTargetSF : MonoBehaviour
     [SerializeField] private List<Crusader_Faction> entitiesDynamic;
     private Crusader_Faction entityTargetType;
     private Crusader_Faction[] entitiesFixed;
-    private Collider closestTargetCollider;
 
     [Header("Army Target")]
     [SerializeField] private List<Crusader_Army> massEntitiesDynamic;
     private Crusader_Army massEntityTargetType;
     private Crusader_Army[] massEntitiesFixed;
-    private BoxCollider closestMassTargetCollider;
 
     [Header("Execution")]
     [SerializeField] private float callTime = 3f;
@@ -30,7 +28,6 @@ public class CacheTargetSF : MonoBehaviour
     {
         CacheType();
         timer = callTime + 1f;
-
     }
 
     void CacheType()
@@ -56,7 +53,6 @@ public class CacheTargetSF : MonoBehaviour
         {
             DefineTarget(Mathf.Infinity, this.transform.position, ref entityTargetType, ref entitiesDynamic);
             DefineTarget(Mathf.Infinity, this.transform.position, ref massEntityTargetType, ref massEntitiesDynamic);
-            closestTargetCollider = closestMassTarget.transform.GetComponent<BoxCollider>();
 
             timer = 0f;
         }
@@ -108,7 +104,9 @@ public class CacheTargetSF : MonoBehaviour
 
     void DefineTargetOffset(Vector3 currentPosition, float xOffSet, float yOffSet)
     {
-        Vector3 point = closestMassTargetCollider.ClosestPoint(currentPosition);
+        BoxCollider c = closestMassTarget.GetComponent<BoxCollider>();
+
+        Vector3 point = c.ClosestPoint(currentPosition);
 
         targetOffSetPoint = new Vector3(point.x + xOffSet, 0f, point.z + yOffSet);
     }

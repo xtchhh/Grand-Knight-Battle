@@ -27,13 +27,10 @@ public class Crusader : Crusader_Faction
 
     [Header("Animation")]
     private Animator animator;
-
     private Health healthCrusader;
 
     [Header("State")]
     public PlayerState currentState;
-    private float runBuffer;
-    private float runBufferTime = 0.5f;
 
     [Header("Combat")]
     private bool canGenerateRandomAttack = true;
@@ -61,11 +58,6 @@ public class Crusader : Crusader_Faction
     void Update()
     {
         HandleStateBehavior();  
-    }
-
-    Vector3 DirectionToDestination(Vector3 target)
-    {
-        return (target - this.transform.position).normalized;
     }
 
     void HandleIdleState()

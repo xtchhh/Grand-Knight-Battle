@@ -24,6 +24,9 @@ public class CacheTargetSF : MonoBehaviour
     public Crusader_Army closestMassTarget { get; private set; }
     public Vector3 targetOffSetPoint { get; private set; }
 
+    [SerializeField] private float targetOffSetZ = 5f;
+    [SerializeField] private float targetOffSetX = 5f;
+
     void Awake()
     {
         CacheType();
@@ -42,7 +45,7 @@ public class CacheTargetSF : MonoBehaviour
     void Update()
     {
         CallTimer(callTime);
-        DefineTargetOffset(this.transform.position, 5f, 5f);
+        DefineTargetOffset(this.transform.position);
     }
 
     void CallTimer(float time)
@@ -102,18 +105,29 @@ public class CacheTargetSF : MonoBehaviour
         closestMassTarget = entity;
     }
 
-    void DefineTargetOffset(Vector3 currentPosition, float xOffSet, float yOffSet)
+    void DefineTargetOffset(Vector3 currentPosition, float xOffSet, float zOffSet)
     {
         BoxCollider c = closestMassTarget.GetComponent<BoxCollider>();
 
         Vector3 point = c.ClosestPoint(currentPosition);
 
-        targetOffSetPoint = new Vector3(point.x + xOffSet, 0f, point.z + yOffSet);
+        targetOffSetPoint = new Vector3(point.x + xOffSet, 0f, point.z + zOffSet);
     }
 
-    void DefineTargetOffset(BoxCollider collider, Vector3 currentPosition)
+    void DefineTargetOffset(Vector3 currentPosition, float zOffSet)
     {
-        Vector3 point = collider.ClosestPoint(currentPosition);
+        BoxCollider c = closestMassTarget.GetComponent<BoxCollider>();
+
+        Vector3 point = c.ClosestPoint(currentPosition);
+
+        targetOffSetPoint = new Vector3(point.x, 0f, point.z + zOffSet);
+    }
+
+    void DefineTargetOffset(Vector3 currentPosition)
+    {
+        BoxCollider c = closestMassTarget.GetComponent<BoxCollider>();
+
+        Vector3 point = c.ClosestPoint(currentPosition);
 
         targetOffSetPoint = new Vector3(point.x, 0f, point.z);
     }

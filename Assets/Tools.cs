@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-namespace XandersTools
+namespace XandersAITools
 {
     public class AI_Tools
     {
@@ -15,28 +15,7 @@ namespace XandersTools
             return Vector3.Distance(position1, position2);
         }
 
-        public static Entity GetClosestEnemy(float detectRange, Vector3 currentPosition, ref Entity entity, ref List<Entity> entities)
-        {
-            Entity closestEntity = null;
-            entity = null;
-
-            for (int i = 0; i < entities.Count; i++)
-            {
-                if (entities[i] == null)
-                {
-                    continue;
-                }
-
-                float distanceToEntity = Vector3.Distance(currentPosition, entities[i].transform.position);
-
-                if (distanceToEntity < detectRange)
-                {
-                    detectRange = distanceToEntity;
-                    entity = entities[i];
-                }
-            }
-            return closestEntity = entity;
-        }
+        
     }
 }
 

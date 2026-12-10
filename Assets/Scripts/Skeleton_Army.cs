@@ -23,9 +23,10 @@ public class Skeleton_Army : MonoBehaviour
 
     [Header("State Transition Members")]
     [SerializeField] private float transitionTime;
+    [SerializeField] private float attackDistance = 5f;
+    [SerializeField] private float hostileDistance = 100f;
     private bool canGenerateNumber = true;
     private Navigation navPosition;
-
 
     public enum ArmyState
     {
@@ -45,15 +46,16 @@ public class Skeleton_Army : MonoBehaviour
     void Awake()
     {
         CacheComponents();
+        distanceToEnemy = attackDistance + 1f;
     }
 
     void Update()
     {
         HandleStates();
-        DrawDebugTools.DebugTools.DrawVectorPoints(this.transform.position, cacheTarget.targetOffSetPoint, Color.red * 5f);
 
-        distanceToDestination = GetDistance(this.transform.position, agent.destination);
-        distanceToEnemy = GetDistance(this.transform.position, cacheTarget.targetOffSetPoint);
+        DrawDebugTools.DebugTools.DrawVectorPoints(this.transform.position, cacheTarget.closestMassTarget.transform.position, Color.red);
+        distanceToDestination = XandersAITools.AI_Tools.GetDistance(this.transform.position, agent.destination);
+        distanceToEnemy = XandersAITools.AI_Tools.GetDistance(this.transform.position, cacheTarget.closestMassTarget.transform.position);
         runTimeHealth = CacheUnitHealth(ref skeleton);
     }
 
@@ -79,11 +81,6 @@ public class Skeleton_Army : MonoBehaviour
         }
     }
 
-    float GetDistance(Vector3 position1, Vector3 position2)
-    {
-        return Vector3.Distance(position1, position2);
-    }
-
     #region State Behaviour
 
     void HandleIdleState()
@@ -101,7 +98,7 @@ public class Skeleton_Army : MonoBehaviour
 
         if (timer > transitionTime)
         {
-            if (distanceToEnemy < 100f)
+            if (distanceToEnemy < hostileDistance)
             {
                 currentState = ArmyState.Hostile;
             }
@@ -111,6 +108,11 @@ public class Skeleton_Army : MonoBehaviour
                 timer = 0f;
                 canGenerateNumber = true;
             }
+        }
+
+        if (distanceToEnemy < attackDistance)
+        {
+            currentState = ArmyState.Attacking;
         }
     }
 
@@ -130,7 +132,7 @@ public class Skeleton_Army : MonoBehaviour
             canGenerateNumber = true;
         }
 
-        if (distanceToEnemy < 5f)
+        if (distanceToEnemy < attackDistance)
         {
             currentState = ArmyState.Attacking;
             canGenerateNumber = true;
@@ -142,7 +144,7 @@ public class Skeleton_Army : MonoBehaviour
         agent.speed = runSpeed;
         agent.destination = cacheTarget.targetOffSetPoint;
 
-        if (distanceToEnemy < 5f)
+        if (distanceToEnemy < attackDistance)
         {
             currentState = ArmyState.Attacking;
         }

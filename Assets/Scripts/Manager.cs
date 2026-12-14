@@ -7,21 +7,6 @@ public class Manager : MonoBehaviour
     public static Manager Instance;
     private Keyboard keyboard = Keyboard.current;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            //DontDestroyOnLoad(this.gameObject);
-        }
-        else
-        {
-            Destroy(this.gameObject);
-        }
-    }
-
-    // Update is called once per frame
     void Update()
     {
         ChangeScene();
@@ -29,7 +14,7 @@ public class Manager : MonoBehaviour
 
     void ChangeScene()
     {
-        if (keyboard.rKey.wasPressedThisFrame)
+        if (keyboard.spaceKey.wasPressedThisFrame)
         {
             SceneManager.LoadScene("Main");
         }

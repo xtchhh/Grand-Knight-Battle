@@ -119,7 +119,7 @@ public class Skeleton : Skeleton_Faction
     {
         agent.enabled = true;
         float distance = Vector3.Distance(this.transform.position, cacheTarget.closestTarget.transform.position);
-        Vector3 direction = XandersAITools.AI_Tools.GetDirection(agent.destination, army.transform.position);
+        Vector3 direction = XandersAITools.AI_Tools.GetDirection(cacheTarget.closestTarget.transform.position, this.transform.position);
 
         this.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
         agent.destination = cacheTarget.closestTarget.transform.position;
@@ -161,6 +161,9 @@ public class Skeleton : Skeleton_Faction
     void HandleHostileState()
     {
         animator.Play("Skeleton_Rig|Run");
+        Vector3 direction = XandersAITools.AI_Tools.GetDirection(parentAgent.destination, army.transform.position);
+
+        this.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
     }
 
     void HandleDeadState()

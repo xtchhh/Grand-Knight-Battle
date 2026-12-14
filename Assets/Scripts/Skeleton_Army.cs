@@ -20,6 +20,7 @@ public class Skeleton_Army : MonoBehaviour
     public float runTimeHealth;
     public float cachedHealth;
     private MeshRenderer mesh;
+    private Collider collision;
 
     [Header("State Transition Members")]
     [SerializeField] private float transitionTime;
@@ -52,10 +53,8 @@ public class Skeleton_Army : MonoBehaviour
     void Update()
     {
         HandleStates();
-
-        DrawDebugTools.DebugTools.DrawVectorPoints(this.transform.position, cacheTarget.closestMassTarget.transform.position, Color.red);
-        distanceToDestination = XandersAITools.AI_Tools.GetDistance(this.transform.position, agent.destination);
-        distanceToEnemy = XandersAITools.AI_Tools.GetDistance(this.transform.position, cacheTarget.closestMassTarget.transform.position);
+        distanceToDestination = Vector3.Distance(this.transform.position, agent.destination);
+        distanceToEnemy = Vector3.Distance(this.transform.position, cacheTarget.closestMassTarget.transform.position);
         runTimeHealth = CacheUnitHealth(ref skeleton);
     }
 
@@ -75,18 +74,16 @@ public class Skeleton_Army : MonoBehaviour
             case ArmyState.Attacking:
                 HandleAttackState();
                 break;
-            case ArmyState.Retreating:
-                HandleRetreatState();
-                break;
         }
     }
+
 
     #region State Behaviour
 
     void HandleIdleState()
     {
         agent.speed = 0f;
-        agent.destination = new Vector3(this.transform.position.x, this.transform.position.y, this.transform.position.z + 6f);
+        agent.destination = new Vector3(this.transform.position.x, this.transform.position.y, this.transform.position.z + 7f);
 
         if (canGenerateNumber)
         {
@@ -119,6 +116,7 @@ public class Skeleton_Army : MonoBehaviour
     void HandleMarchState()
     {
         agent.speed = marchSpeed;
+        collision.enabled = true;
 
         if (canGenerateNumber)
         {
@@ -153,17 +151,14 @@ public class Skeleton_Army : MonoBehaviour
     void HandleAttackState()
     {
         agent.speed = 0f;
-        agent.destination = this.transform.position;
+        agent.destination = new Vector3(this.transform.position.x, this.transform.position.y, this.transform.position.z + 8f);
+        collision.enabled = false;
+        agent.enabled = false;
 
-        if (runTimeHealth < cachedHealth/2f)
+        foreach (Transform child in this.transform)
         {
-            currentState = ArmyState.Retreating;
+            child.transform.GetComponent<Collider>().enabled = true;
         }
-    }
-
-    void HandleRetreatState()
-    {
-        //TBA
     }
 
     #endregion
@@ -179,6 +174,12 @@ public class Skeleton_Army : MonoBehaviour
         currentState = ArmyState.Idle;
 
         cacheTarget = GetComponent<CacheTargetSF>();
+        collision = GetComponent<Collider>();
+
+        foreach (Transform child in this.transform)
+        {
+            child.transform.GetComponent<Collider>().enabled = false;
+        }
 
         if (cacheTarget == null)
         {

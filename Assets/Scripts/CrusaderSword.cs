@@ -9,7 +9,24 @@ public class CrusaderSword : MonoBehaviour
     {
         if (collision.gameObject.GetComponent<Skeleton_Faction>())
         {
-            //collision.gameObject.GetComponent<Skeleton_Faction>().health -= damage;
+            var skeleton = collision.gameObject.GetComponent<Skeleton_Faction>();
+
+            skeleton.GetComponent<Health>().TakeDamage(damage);
         }
+
+        if (collision.gameObject.GetComponent<Crusader_Faction>())
+        {
+            var crusader = collision.gameObject.GetComponent<Crusader_Faction>();
+
+            Physics.IgnoreCollision(this.GetComponent<Collider>(), crusader.GetComponent<Collider>(), true);
+        }
+
+        if (collision.gameObject.GetComponent<Crusader_Army>())
+        {
+            var crusaderArmy = collision.gameObject.GetComponent<Crusader_Army>();
+
+            Physics.IgnoreCollision(this.GetComponent<Collider>(), crusaderArmy.GetComponent<Collider>(), true);
+        }
+
     }
 }

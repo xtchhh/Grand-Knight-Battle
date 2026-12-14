@@ -2,20 +2,25 @@ using System;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
-
-public class Crusader_Army : Crusader_Faction
+using XandersAITools;
+public class Crusader_Army : MonoBehaviour
 {
     [Header("AI")]
     [SerializeField] private float runSpeed = 6f;
     [SerializeField] private float marchSpeed = 3f;
     public ArmyState currentState;
     private NavMeshAgent agent;
-    private float distance;
+    private float distanceToDestination;
+    private float distanceToEnemy;
+    private CacheTargetCF cacheTarget;
+    public Vector3 lookTarget { get; private set; }
 
     public Crusader[] crusader;
     public float totalHealth;
     public float cachedHealth;
     private MeshRenderer mesh;
+    [SerializeField] private float attackDistance = 5f;
+    private Collider collision;
 
     [Header("Input")]
     private PlayerMouseBehavior mouseBehavior;
@@ -28,6 +33,7 @@ public class Crusader_Army : Crusader_Faction
         Marching,
         Running,
         Attacking,
+        Hostile,
         Retreating
     }
 
@@ -38,14 +44,16 @@ public class Crusader_Army : Crusader_Faction
 
     void Awake()
     {
+        distanceToEnemy = attackDistance + 1f;
         CacheComponents();
     }
 
     void Update()
     {
         HandleStates();
-        distance = GetDistance(this.transform.position, mouseBehavior.mouseWorldPos);
-
+        //HandleRotation(lookTarget);
+        distanceToDestination = Vector3.Distance(this.transform.position, agent.destination);
+        distanceToEnemy = Vector3.Distance(this.transform.position, cacheTarget.closestMassTarget.transform.position);
         totalHealth = CacheUnitHealth();
     }
 
@@ -65,15 +73,10 @@ public class Crusader_Army : Crusader_Faction
             case ArmyState.Attacking:
                 HandleAttackState();
                 break;
-            case ArmyState.Retreating:
-                HandleRetreatState();
+            case ArmyState.Hostile:
+                HandleHostileState();
                 break;
         }
-    }
-
-    float GetDistance(Vector3 position1, Vector3 position2)
-    {
-        return Vector3.Distance(position1, position2);
     }
 
     #region State Behaviour
@@ -81,11 +84,22 @@ public class Crusader_Army : Crusader_Faction
     void HandleIdleState()
     {
         agent.speed = 0f;
-        agent.destination = this.transform.position;
+        agent.destination = new Vector3(this.transform.position.x + 8f, this.transform.position.y, this.transform.position.z + 8f);
+        lookTarget = mouseBehavior.mouseWorldPos;
 
         if (mouseBehavior.isDestinationValid)
         {
             currentState = ArmyState.Marching;
+        }
+
+        if (mouseBehavior.isAttackValid)
+        {
+            currentState = ArmyState.Hostile;
+        }
+
+        if (distanceToEnemy < attackDistance)
+        {
+            currentState = ArmyState.Attacking;
         }
     }
 
@@ -93,8 +107,9 @@ public class Crusader_Army : Crusader_Faction
     {
         agent.speed = marchSpeed;
         agent.destination = mouseBehavior.mouseWorldPos;
+        collision.enabled = true;
 
-        if (distance < 5f)
+        if (distanceToDestination < 5f)
         {
             currentState = ArmyState.Idle;
         }
@@ -104,9 +119,14 @@ public class Crusader_Army : Crusader_Faction
             currentState = ArmyState.Running;
         }
 
-        if (totalHealth < cachedHealth / 2f)
+        if (mouseBehavior.isAttackValid)
         {
-            currentState = ArmyState.Retreating;
+            currentState = ArmyState.Hostile;
+        }
+
+        if (distanceToEnemy < attackDistance)
+        {
+            currentState = ArmyState.Attacking;
         }
     }
 
@@ -115,25 +135,60 @@ public class Crusader_Army : Crusader_Faction
         agent.speed = runSpeed;
         agent.destination = mouseBehavior.mouseWorldPos;
 
-        if (currentState == ArmyState.Running && keyboard.rKey.wasPressedThisFrame)
+        if (keyboard.rKey.wasPressedThisFrame)
         {
             currentState = ArmyState.Marching;
         }
 
-        if (distance < 5f)
+        if (distanceToDestination < 5f)
         {
             currentState = ArmyState.Idle;
+        }
+
+        if (mouseBehavior.isAttackValid)
+        {
+            currentState = ArmyState.Hostile;
+        }
+
+        if (distanceToEnemy < attackDistance)
+        {
+            currentState = ArmyState.Attacking;
+        }
+    }
+
+    void HandleHostileState()
+    {
+        agent.speed = runSpeed;
+        agent.destination = cacheTarget.targetOffSetPoint;
+
+        if (distanceToEnemy < attackDistance)
+        {
+            currentState = ArmyState.Attacking;
+        }
+
+        if (mouseBehavior.isDestinationValid)
+        {
+            currentState = ArmyState.Marching;
         }
     }
 
     void HandleAttackState()
     {
-        
-    }
+        agent.destination = new Vector3(this.transform.position.x, this.transform.position.y, this.transform.position.z + 8f);
+        agent.speed = 0f;
+        collision.enabled = false;
+        agent.enabled = false;
 
-    void HandleRetreatState()
-    {
-        
+        foreach (Transform child in this.transform)
+        {
+            child.transform.GetComponent<Collider>().enabled = true;
+        }
+
+
+        if (mouseBehavior.isDestinationValid)
+        {
+            currentState = ArmyState.Marching;
+        }
     }
 
     #endregion
@@ -146,7 +201,21 @@ public class Crusader_Army : Crusader_Faction
 
         crusader = FindObjectsByType<Crusader>(FindObjectsSortMode.InstanceID);
 
+        collision = GetComponent<Collider>();
+
         currentState = ArmyState.Idle;
+
+        foreach (Transform child in this.transform)
+        {
+            child.transform.GetComponent<Collider>().enabled = false;
+        }
+
+        cacheTarget = GetComponent<CacheTargetCF>();
+
+        if (cacheTarget == null)
+        {
+            cacheTarget = gameObject.AddComponent<CacheTargetCF>();
+        }
 
         mesh.enabled = false;
         agent.autoBraking = false;

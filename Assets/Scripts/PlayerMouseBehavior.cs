@@ -22,6 +22,7 @@ public class PlayerMouseBehavior : MonoBehaviour
     [Header("Mouse Misc")]
     public GameObject mouseHitObject;
     public HitRadiusObject hitRadiusObject;
+    private Crusader_Army playerArmy;
 
     [Header("Mouse State")]
     public MouseState currentMouseState;
@@ -36,13 +37,14 @@ public class PlayerMouseBehavior : MonoBehaviour
     {
         cam = FindAnyObjectByType<Camera>();
         hitRadiusObject = FindAnyObjectByType<HitRadiusObject>();
+        playerArmy = FindAnyObjectByType<Crusader_Army>();
     }
 
     void Update()
     {
         GetMousePosition();
         HandleStateTransition();
-        TestRayCast();
+        Foo();
     }
 
     #region Mouse Checks
@@ -53,7 +55,6 @@ public class PlayerMouseBehavior : MonoBehaviour
         {
             CheckInput(target);
             CheckAttackInput(target);
-            canPress = false; 
         }
 
         if (!canPress)
@@ -84,6 +85,8 @@ public class PlayerMouseBehavior : MonoBehaviour
             {
                 mouseWorldPos = hit.point;
                 isDestinationValid = true;
+                isAttackValid = false;
+                canPress = false;
                 var hitRadius = Instantiate(mouseHitObject, mouseWorldPos, Quaternion.identity);
             }
         }
@@ -96,26 +99,29 @@ public class PlayerMouseBehavior : MonoBehaviour
 
         if (Physics.Raycast(testRay, out RaycastHit hit))
         {
-            if (hit.transform.CompareTag(target) && hit.transform.GetComponent<Skeleton_Army>())
+            if (hit.transform.GetComponent<Skeleton_Army>())
             {
                 mouseWorldPos = new Vector3(hit.point.x, 0f, hit.point.z);
                 isAttackValid = true;
                 isDestinationValid = false;
-                //var hitRadius = Instantiate(mouseHitObject, mouseWorldPos, Quaternion.identity);
+                //canPress = false;
             }
         }
     }
 
-    void TestRayCast()
+    void Foo()
     {
-        float distance = 10f;
-        
-        if (Physics.Raycast(mouseWorldPos, Vector3.up, out RaycastHit hit, distance))
+        float distance = Vector3.Distance(mouseWorldPos, playerArmy.transform.position);
+
+        if (distance < 10f || playerArmy.currentState == Crusader_Army.ArmyState.Attacking)
         {
-            if (hit.transform.GetComponent<Crusader_Army>())
-            {
-                isDestinationValid = false;
-            }
+            isDestinationValid = false;
+            isAttackValid = false;
+        }
+
+        if (playerArmy.currentState == Crusader_Army.ArmyState.Attacking)
+        {
+            canPress = false;
         }
     }
 

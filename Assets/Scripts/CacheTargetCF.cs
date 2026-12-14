@@ -2,16 +2,30 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
+using System;
 
 public class CacheTargetCF : MonoBehaviour
 {
-    [SerializeField] private Skeleton_Faction entityTargetType;
+    [Header("Enemy Target")]
     [SerializeField] private List<Skeleton_Faction> entitiesDynamic;
-    [SerializeField] private float callTime = 3f;
+    private Skeleton_Faction entityTargetType;
     private Skeleton_Faction[] entitiesFixed;
-    private float timer;
 
-    public Entity closestTarget { get; private set; }
+    [Header("Army Target")]
+    [SerializeField] private List<Skeleton_Army> massEntitiesDynamic;
+    private Skeleton_Army massEntityTargetType;
+    private Skeleton_Army[] massEntitiesFixed;
+
+    [Header("Execution")]
+    [SerializeField] private float callTime = 3f;
+    [SerializeField] private float timer;
+
+    public Skeleton_Faction closestTarget { get; private set; }
+    public Skeleton_Army closestMassTarget { get; private set; }
+    public Vector3 targetOffSetPoint { get; private set; }
+
+    [SerializeField] private float targetOffSetZ = 5f;
+    [SerializeField] private float targetOffSetX = 5f;
 
     void Awake()
     {
@@ -23,11 +37,15 @@ public class CacheTargetCF : MonoBehaviour
     {
         entitiesFixed = FindObjectsByType<Skeleton_Faction>(FindObjectsSortMode.InstanceID);
         entitiesDynamic = entitiesFixed.ToList();
+
+        massEntitiesFixed = FindObjectsByType<Skeleton_Army>(FindObjectsSortMode.InstanceID);
+        massEntitiesDynamic = massEntitiesFixed.ToList();
     }
 
     void Update()
     {
         CallTimer(callTime);
+        DefineTargetOffset(this.transform.position);
     }
 
     void CallTimer(float time)
@@ -37,6 +55,8 @@ public class CacheTargetCF : MonoBehaviour
         if (timer > time)
         {
             DefineTarget(Mathf.Infinity, this.transform.position, ref entityTargetType, ref entitiesDynamic);
+            DefineTarget(Mathf.Infinity, this.transform.position, ref massEntityTargetType, ref massEntitiesDynamic);
+
             timer = 0f;
         }
     }
@@ -61,5 +81,54 @@ public class CacheTargetCF : MonoBehaviour
             }
         }
         closestTarget = entity;
+    }
+
+    void DefineTarget(float detectRange, Vector3 currentPosition, ref Skeleton_Army entity, ref List<Skeleton_Army> entities)
+    {
+        entity = null;
+
+        for (int i = 0; i < entities.Count; i++)
+        {
+            if (entities[i] == null)
+            {
+                continue;
+            }
+
+            float distanceToTarget = Vector3.Distance(this.transform.position, entities[i].transform.position);
+
+            if (distanceToTarget < detectRange)
+            {
+                detectRange = distanceToTarget;
+                entity = entities[i];
+            }
+        }
+        closestMassTarget = entity;
+    }
+
+    void DefineTargetOffset(Vector3 currentPosition, float xOffSet, float zOffSet)
+    {
+        BoxCollider c = closestMassTarget.GetComponent<BoxCollider>();
+
+        Vector3 point = c.ClosestPoint(currentPosition);
+
+        targetOffSetPoint = new Vector3(point.x + xOffSet, 0f, point.z + zOffSet);
+    }
+
+    void DefineTargetOffset(Vector3 currentPosition, float zOffSet)
+    {
+        BoxCollider c = closestMassTarget.GetComponent<BoxCollider>();
+
+        Vector3 point = c.ClosestPoint(currentPosition);
+
+        targetOffSetPoint = new Vector3(point.x, 0f, point.z + zOffSet);
+    }
+
+    void DefineTargetOffset(Vector3 currentPosition)
+    {
+        BoxCollider c = closestMassTarget.GetComponent<BoxCollider>();
+
+        Vector3 point = c.ClosestPoint(currentPosition);
+
+        targetOffSetPoint = new Vector3(point.x, 0f, point.z);
     }
 }

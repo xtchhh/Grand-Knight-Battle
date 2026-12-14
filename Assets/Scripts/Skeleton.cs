@@ -23,7 +23,8 @@ public class Skeleton : Skeleton_Faction
     private Health health;
     private CacheTargetSF cacheTarget;
     [SerializeField] private float atttackDistance = 4f;
-
+    private PlayerMouseBehavior playerMouse;
+    private NavMeshAgent parentAgent;
 
     [Header("Animation")]
     private Animator animator;
@@ -34,6 +35,7 @@ public class Skeleton : Skeleton_Faction
     [SerializeField] private bool canGenerateAttackTime = true;
     [SerializeField] private float attackTime;
     [SerializeField] private float attackTimer;
+    [SerializeField] private float deathTime = 2f;
 
     public enum AIState
     {
@@ -41,6 +43,7 @@ public class Skeleton : Skeleton_Faction
         Idle,
         Walking,
         Attacking,
+        Hostile,
         Scared,
         Dead
     }
@@ -52,10 +55,12 @@ public class Skeleton : Skeleton_Faction
         agent.updateRotation = false;
         health = GetComponent<Health>();
         army = FindAnyObjectByType<Skeleton_Army>();
-        cacheTarget = this.transform.parent.GetComponent<CacheTargetSF>();
+        cacheTarget = GetComponent<CacheTargetSF>();
         animator = GetComponent<Animator>();
         agent.stoppingDistance = 0f;
         agent.enabled = false;
+        parentAgent = this.transform.parent.GetComponent<NavMeshAgent>();
+        playerMouse = FindAnyObjectByType<PlayerMouseBehavior>();
     }
 
     void Update()
@@ -81,14 +86,9 @@ public class Skeleton : Skeleton_Faction
             currentState = AIState.Idle;
         }
 
-        if (army.currentState == Skeleton_Army.ArmyState.Retreating)
+        if (army.currentState == Skeleton_Army.ArmyState.Hostile)
         {
-            currentState = AIState.Scared;
-        }
-
-        if (!health.hasHealth)
-        {
-            currentState = AIState.Dead;
+            currentState = AIState.Hostile;
         }
     }
 
@@ -96,12 +96,20 @@ public class Skeleton : Skeleton_Faction
 
     void HandleIdleState()
     {
+        animator.Play("Skeleton_Rig|Idle");
+        Vector3 direction = XandersAITools.AI_Tools.GetDirection(parentAgent.destination, army.transform.position);
+
+        this.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
         //play idle anim
         //establish rotation
     }
 
     void HandleWalkState()
     {
+        Vector3 direction = XandersAITools.AI_Tools.GetDirection(parentAgent.destination, army.transform.position);
+
+        this.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+        animator.Play("Skeleton_Rig|Walk");
         //play walk anim
         //establish rotation
 
@@ -110,17 +118,20 @@ public class Skeleton : Skeleton_Faction
     void HandleAttackState()
     {
         agent.enabled = true;
-        float distance = XandersAITools.AI_Tools.GetDistance(this.transform.position, cacheTarget.closestTarget.transform.position);
+        float distance = Vector3.Distance(this.transform.position, cacheTarget.closestTarget.transform.position);
+        Vector3 direction = XandersAITools.AI_Tools.GetDirection(agent.destination, army.transform.position);
 
+        this.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
         agent.destination = cacheTarget.closestTarget.transform.position;
 
         if (distance < atttackDistance)
         {
             agent.speed = 0f;
+            animator.Play("Skeleton_Rig|Idle");
 
             if (canGenerateAttackTime)
             {
-                attackTime = Random.Range(1f, 4f);
+                attackTime = Random.Range(0.5f, 2f);
                 canGenerateAttackTime = false;
             }
 
@@ -128,8 +139,7 @@ public class Skeleton : Skeleton_Faction
 
             if (attackTimer > attackTime)
             {
-                //play animation
-                Debug.Log("Attacking");
+                animator.SetTrigger("isAttacking");
                 canGenerateAttackTime = true;
                 attackTimer = 0f;
             }
@@ -138,18 +148,31 @@ public class Skeleton : Skeleton_Faction
         {
             agent.speed = walkSpeed;
             canGenerateAttackTime = true;
+            animator.Play("Skeleton_Rig|Walk");
             attackTimer = 0f;
+        }
+
+        if (!health.hasHealth)
+        {
+            StartCoroutine(DeadJob(deathTime));
         }
     }
 
-    void HandleScaredState()
+    void HandleHostileState()
     {
-
+        animator.Play("Skeleton_Rig|Run");
     }
 
     void HandleDeadState()
     {
 
+    }
+
+    IEnumerator DeadJob(float time)
+    {
+        yield return new WaitForSeconds(time);
+
+        Destroy(this.gameObject);
     }
 
     #endregion
@@ -166,13 +189,11 @@ public class Skeleton : Skeleton_Faction
             case AIState.Dead:
                 HandleDeadState();
                 break;
-
             case AIState.Attacking:
                 HandleAttackState();
                 break;
-
-            case AIState.Scared:
-                HandleScaredState();
+            case AIState.Hostile:
+                HandleHostileState();
                 break;
             default:
                 HandleIdleState();
